@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Seven Translate</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/mark.svg?ink" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header class="spread">
+      <div class="brand"><img src="assets/mark.svg" alt="" />Seven Translate</div>
+      <button id="settings" class="icon" data-icon="gear" title="设置" aria-label="设置"></button>
+    </header>
+    <main>
+      <div class="language spread">
+        <span>自动检测</span><i data-icon="right"></i
+        ><select id="target" aria-label="目标语言"></select>
+      </div>
+      <button id="translate" class="primary" disabled>
+        <i data-icon="translate"></i><span id="action">双语翻译</span><kbd id="shortcut"></kbd>
+      </button>
+      <label id="rule" class="spread" hidden
+        ><span>在此网站自动翻译<small id="host"></small></span
+        ><input class="switch" id="auto" type="checkbox"
+      /></label>
+      <div class="welcome" id="welcome" hidden>连接你的 AI 服务，即可在原网页阅读双语译文。</div>
+      <p role="status" id="status"></p>
+      <hr />
+      <button id="read" class="spread">
+        <div class="row">
+          <div class="badge" data-icon="spark"></div>
+          <div><b>AI 阅读</b><small>文章摘要 · 背景知识 · 追问</small></div>
+        </div>
+        <i data-icon="right"></i>
+      </button>
+    </main>
+    <footer class="spread">
+      <button id="model"></button
+      ><button id="terms" class="row"><i data-icon="book"></i>术语表</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "seven-trans",
+  "version": "0.3.8",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "package": "node scripts/package.mjs",
+    "icons": "node scripts/icons.mjs",
+    "format": "prettier --write --single-quote --print-width 100 'extension/*.{css,js,html}' 'scripts/*.mjs' 'tests/*.mjs'",
+    "test": "node tests/browser.mjs && node tests/connections.mjs",
+    "test:site": "node tests/site.mjs",
+    "test:release": "npm run package && node tests/release.mjs",
+    "store": "npm run test:release && node scripts/store.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "prettier": "3.6.2",
+    "sharp": "0.35.6"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

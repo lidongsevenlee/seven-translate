@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Seven Translate</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        background: radial-gradient(ellipse at 55% 15%, #b5ffeb 0%, #65f2d0 48%, #18c1b6 100%);
+      }
+      .waves {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .logo {
+        width: 60vh;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        position: relative;
+        box-shadow:
+          0 1vh 1.7vh #10182942,
+          0 6vh 12vh #10182938,
+          inset 0 0.3vh 0.4vh #fff4;
+        background: #101829;
+      }
+      .logo svg {
+        width: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="waves" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMid slice" fill="none">
+      <defs>
+        <linearGradient id="sheet" x1="0" y1="0" x2="0.7" y2="0.9">
+          <stop stop-color="#101829" />
+          <stop offset="1" stop-color="#314d6c" />
+        </linearGradient>
+        <path id="wave" d="M0 53 C230 74 308 250 510 334 C710 419 968 516 1240 720L0 720Z" />
+        <g id="pages">
+          <use href="#wave" transform="translate(0 -130)" fill="#e3fff8" opacity=".46" />
+          <use href="#wave" transform="translate(0 -66)" fill="#16beac" />
+          <use href="#wave" fill="url(#sheet)" />
+          <path
+            d="M0 158 Q150 167 325 335 T850 590 M0 205 Q131 210 301 375 T620 572 M0 265 Q120 276 278 425 T557 601 M0 340 Q107 343 231 460 T418 595"
+            stroke="#a6e4df"
+            stroke-width="2"
+            opacity=".24"
+          />
+        </g>
+        <path id="spark" d="M0 -42Q2 -2 35 0Q2 2 0 42Q-2 2 -35 0Q-2 -2 0 -42" fill="#e1fff7" />
+      </defs>
+      <use href="#pages" />
+      <use href="#pages" transform="rotate(180 700 280)" />
+      <use href="#spark" transform="translate(393 402)" />
+      <use href="#spark" transform="translate(342 437) scale(.43)" />
+      <use href="#spark" transform="translate(976 119) scale(.7)" />
+      <use href="#spark" transform="translate(1016 85) scale(.35)" />
+    </svg>
+    <div class="logo"><!-- seven-mark --></div>
+  </body>
+</html>

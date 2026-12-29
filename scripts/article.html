@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>The last light on the lake</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #18283d;
+        background: #fffefa;
+        font:
+          20px/1.5 Georgia,
+          serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6%;
+        height: 76px;
+        border-bottom: 1px solid #e2e4df;
+      }
+      header strong {
+        display: flex;
+        align-items: center;
+        font-size: 25px;
+        letter-spacing: -1px;
+      }
+      header strong svg {
+        margin-right: 10px;
+      }
+      nav {
+        font:
+          500 14px -apple-system,
+          sans-serif;
+        word-spacing: 34px;
+      }
+      article {
+        width: min(82%, 810px);
+        margin: 36px auto;
+      }
+      aside {
+        font:
+          600 11px/1.6 -apple-system,
+          sans-serif;
+        color: #247164;
+        letter-spacing: 2px;
+      }
+      h1 {
+        font-size: 49px;
+        line-height: 1.15;
+        margin: 10px 0 20px;
+        letter-spacing: -2px;
+      }
+      h1 span {
+        font:
+          600 24px/1.4 -apple-system,
+          sans-serif !important;
+      }
+      figure {
+        margin: 0 0 23px;
+        height: 184px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      figure svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      p {
+        margin: 21px 0;
+        text-wrap: pretty;
+      }
+      p span {
+        font-size: 17px !important;
+        font-family: -apple-system, sans-serif;
+      }
+      @media (max-width: 950px) {
+        article {
+          margin-top: 30px;
+        }
+        h1 {
+          font-size: 42px;
+        }
+        p {
+          font-size: 19px;
+        }
+        figure {
+          height: 148px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>
+        <svg width="34" height="28" viewBox="0 0 34 28">
+          <circle cx="23" cy="6" r="5" fill="#fea467" />
+          <path d="M1 24L14 4L27 24Z" fill="#1a3d52" />
+          <path d="M13 24L24 11L34 24Z" fill="#288674" />
+        </svg>
+        Northlight
+      </strong>
+      <nav>Journal Places Archive</nav>
+    </header>
+    <main>
+      <article>
+        <aside>FIELD NOTES　 /　 PHOTOGRAPHY</aside>
+        <h1>The last light on the lake</h1>
+        <figure aria-label="Mountains reflected in a lake at dusk">
+          <svg viewBox="0 0 810 184" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#78b7bf" />
+                <stop offset=".56" stop-color="#ffe7bd" />
+                <stop offset=".57" stop-color="#f2d3a8" />
+                <stop offset="1" stop-color="#619ca5" />
+              </linearGradient>
+              <radialGradient id="light">
+                <stop stop-color="#ffd590" />
+                <stop offset="1" stop-color="#ffd590" stop-opacity="0" />
+              </radialGradient>
+              <path
+                id="ridge"
+                d="M0 54L64 39 112 55 148 46 225 81 293 60 338 76 361 73 393 88 457 69 492 77 597 47 633 62 693 38 810 21V106H0Z"
+              />
+              <path
+                id="bank"
+                d="M0 18L45 23 98 54 136 60 207 81 251 82 303 98 386 105H0ZM810 33L761 29 704 53 660 60 600 88 571 88 515 102 464 106H810Z"
+              />
+              <path
+                id="pine"
+                d="M0 0L-3 12H-2L-6 23H-4L-9 34H-5L-12 47H-1V53H1V47H12L5 34H9L4 23H6L2 12H3Z"
+              />
+            </defs>
+            <rect width="810" height="184" fill="url(#sky)" />
+            <ellipse cx="437" cy="76" rx="206" ry="120" fill="url(#light)" />
+            <circle cx="437" cy="52" r="24" fill="#fff9df" />
+            <use href="#ridge" fill="#779ba4" />
+            <use href="#bank" fill="#356173" />
+            <g transform="translate(0 165) scale(1 -.55)" opacity=".34">
+              <use href="#ridge" fill="#7994a3" />
+              <use href="#bank" fill="#234b62" />
+            </g>
+            <g stroke="#fff3cf" fill="none" stroke-linecap="round">
+              <path
+                d="M415 109H454M432 112H467M390 115H453M413 119H476M406 122H449M430 128H458M375 134H453M414 144H466M411 151H442M368 168H448M449 173H483"
+                stroke-width="2"
+              />
+              <path d="M60 138H202M327 123H370M491 119H568M280 150H337M555 159H622M260 167H292" />
+            </g>
+            <path
+              d="M0 62 Q67 80 110 101 T262 131 Q85 137 0 140ZM810 61L754 76 686 109 594 120 518 127 810 133Z"
+              fill="#183f54"
+            />
+            <g fill="#112c43">
+              <path
+                d="M0 93Q85 110 126 134T325 184H0ZM810 90L738 116 662 143 584 160 467 184H810Z"
+              />
+              <use href="#pine" transform="translate(43 2) scale(2.5)" />
+              <use href="#pine" transform="translate(18 22) scale(1.95)" />
+              <use href="#pine" transform="translate(76 45) scale(1.7)" />
+              <use href="#pine" transform="translate(103 81) scale(1.15)" />
+              <use href="#pine" transform="translate(138 106) scale(.84)" />
+              <use href="#pine" transform="translate(154 93) scale(1.18)" />
+              <use href="#pine" transform="translate(177 121) scale(.72)" />
+              <use href="#pine" transform="translate(672 94) scale(1.02)" />
+              <use href="#pine" transform="translate(703 56) scale(1.64)" />
+              <use href="#pine" transform="translate(725 81) scale(1.15)" />
+              <use href="#pine" transform="translate(753 24) scale(2.2)" />
+              <use href="#pine" transform="translate(787 -36) scale(3.1)" />
+            </g>
+            <path
+              d="M290 26q7 0 11 5q3-6 10-7M321 38q5-1 8 3q2-5 8-6M338 22q3 0 6 3q1-4 5-5"
+              stroke="#203b51"
+              stroke-width="1.8"
+              fill="none"
+            />
+          </svg>
+        </figure>
+        <p>
+          We reached the lake just as the sun slipped behind the ridge. A narrow strip of gold still
+          held the two shores together.
+        </p>
+        <p>
+          For a few minutes, the water was brighter than the sky. I put the camera down and watched
+          the light travel slowly across the surface.
+        </p>
+        <p>
+          By the time I picked it up again, the gold was gone. In its place, a single canoe had
+          drawn a fine white line through the blue.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

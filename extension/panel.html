@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Seven Translate · AI 阅读</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/mark.svg?ink" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="panel.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <header class="spread">
+      <div class="brand"><img src="assets/mark.svg" alt="" />AI 阅读</div>
+      <div class="row">
+        <button
+          class="icon"
+          id="clear"
+          data-icon="trash"
+          aria-label="清空对话"
+          title="清空对话"
+        ></button
+        ><button
+          class="icon"
+          id="settings"
+          data-icon="gear"
+          aria-label="设置"
+          title="设置"
+        ></button>
+      </div>
+    </header>
+    <div class="source row">
+      <i data-icon="book"></i>
+      <div><strong id="title">当前网页</strong><small id="host"></small></div>
+    </div>
+    <main>
+      <section id="intro">
+        <div class="sparkle" data-icon="spark"></div>
+        <h1>从这篇文章开始</h1>
+        <p>快速梳理要点，或围绕原文提问。</p>
+        <button class="primary" id="summarize"><i data-icon="text"></i>总结本页</button>
+        <div class="examples">
+          <button>补充理解本文所需的背景知识<i data-icon="right"></i></button>
+          <button>列出文中的关键概念并解释<i data-icon="right"></i></button>
+        </div>
+      </section>
+      <section id="history" aria-live="polite"></section>
+      <div id="status" role="status"></div>
+    </main>
+    <footer>
+      <form id="ask">
+        <textarea
+          id="question"
+          placeholder="针对这篇文章提问…"
+          aria-label="问题"
+          rows="2"
+          maxlength="1800"
+        ></textarea>
+        <div class="spread">
+          <small id="provider"></small
+          ><button aria-label="发送问题" id="send" class="primary" data-icon="up"></button>
+        </div>
+      </form>
+      <div class="hint" id="hint">提问会发送正文节选，请核对 AI 回答。</div>
+    </footer>
+  </body>
+</html>

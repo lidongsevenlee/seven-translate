@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Seven Translate</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/mark.svg?ink" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="spread wrap">
+        <div class="brand"><img src="assets/mark.svg" alt="" />Seven Translate</div>
+        <div class="row">
+          <div class="indicator" id="connection"></div>
+          <span id="state" class="muted"></span>
+        </div>
+      </div>
+    </header>
+    <div class="wrap layout">
+      <aside>
+        <nav>
+          <a href="#service"><i data-icon="spark"></i>AI 服务</a>
+          <a href="#reading"><i data-icon="book"></i>阅读偏好</a>
+          <a href="#terms"><i data-icon="text"></i>术语表</a>
+          <a href="#sites"><i data-icon="globe"></i>自动翻译</a>
+          <a href="#privacy"><i data-icon="shield"></i>数据与隐私</a>
+        </nav>
+        <div class="version">v0.3.8</div>
+      </aside>
+      <main>
+        <section id="service" hidden>
+          <h1>AI 服务</h1>
+          <p class="lead">
+            优先使用排在前面的连接。额度用尽或计费到期时，当前请求自动转到下一条可用连接。
+          </p>
+          <div class="card" id="priority" hidden>
+            <div class="spread">
+              <h2>连接优先级</h2>
+              <button class="primary" id="addConnection">添加连接</button>
+            </div>
+            <ol id="connections"></ol>
+            <div class="spread list-foot">
+              <span class="hint">充值后点击「重新测试」恢复原优先级。普通限流会提示重试。</span>
+              <button id="disconnect">全部断开</button>
+            </div>
+          </div>
+          <form id="connect" class="card">
+            <div class="head">
+              <i data-icon="spark"></i>
+              <h2 id="formHeading">连接模型</h2>
+            </div>
+            <div class="grid">
+              <label
+                >服务商<select id="provider">
+                  <option value="openai">OpenAI</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="ollama">Ollama · 本机</option>
+                  <option value="custom">自定义兼容服务</option>
+                </select></label
+              >
+              <label
+                >模型名称<input id="model" maxlength="120" spellcheck="false" required
+              /></label>
+            </div>
+            <label
+              >接口地址 <small>Base URL</small
+              ><input type="url" id="base" required spellcheck="false"
+            /></label>
+            <p class="hint">
+              Chat Completions 请求默认跟随 Chrome 的代理规则。远程接口请使用 HTTPS。
+            </p>
+            <label
+              >连接名称 <small>选填</small
+              ><input id="name" maxlength="40" placeholder="例如，个人账户、团队账户"
+            /></label>
+            <label
+              >API 密钥 <small id="keyHint"></small
+              ><input
+                type="password"
+                id="key"
+                autocomplete="off"
+                placeholder="粘贴 API Key"
+                maxlength="2048"
+            /></label>
+            <label class="check"><input type="checkbox" id="remember" />在这台设备上记住密钥</label>
+            <div class="notice">
+              <i data-icon="shield"></i>
+              <div>
+                启用后，<b id="recipient"></b>
+                可按优先级接收网页内容、选词、术语和对话，包括自动翻译和计费切换时的请求。服务商可能收费。译文默认在本机缓存
+                7 天。<a href="#privacy">数据说明</a>
+              </div>
+            </div>
+            <label class="check"
+              ><input id="consent" required type="checkbox" />我同意此连接按上述规则处理内容</label
+            >
+            <div class="actions spread">
+              <button type="button" class="secondary" id="cancelEdit" hidden>取消</button>
+              <button class="primary" id="saveService">测试并保存<i data-icon="right"></i></button>
+            </div>
+          </form>
+        </section>
+        <section id="reading" hidden>
+          <h1>阅读偏好</h1>
+          <p class="lead">译文跟随原文显示，保留原有的段落结构。</p>
+          <form id="prefs" class="card">
+            <div class="spread setting">
+              <div>
+                <h2>翻译为</h2>
+                <p class="hint">自动识别原文语言</p>
+              </div>
+              <select id="target" aria-label="译文语言"></select>
+            </div>
+            <hr />
+            <div class="setting">
+              <h2>译文样式</h2>
+              <div class="choices">
+                <label><input type="radio" name="look" value="line" /><span>侧边线</span></label
+                ><label><input type="radio" name="look" value="plain" /><span>简洁</span></label
+                ><label><input type="radio" name="look" value="soft" /><span>浅色底</span></label>
+              </div>
+              <div class="preview">
+                <div class="spread">
+                  <div class="eyebrow">阅读预览</div>
+                  <i data-icon="book"></i>
+                </div>
+                <h3>Where ideas begin</h3>
+                <div lang="en">A good question can change the way we see a familiar problem.</div>
+                <div id="translation"></div>
+              </div>
+            </div>
+            <hr />
+            <label class="spread setting"
+              ><span
+                ><b>结合上下文</b
+                ><span class="hint"
+                  >提供文章标题、章节提纲和相邻段落，帮助模型理解指代。</span
+                ></span
+              ><input type="checkbox" class="switch" id="context"
+            /></label>
+            <label class="spread setting"
+              ><span
+                ><b>划词解释</b
+                ><span class="hint">选中文字后显示「解释」按钮，点击后获取释义。</span></span
+              ><input type="checkbox" class="switch" id="selection"
+            /></label>
+            <label class="spread setting"
+              ><span
+                ><b>网页悬浮按钮</b
+                ><span class="hint"
+                  >移到右侧图标展开菜单。上下拖动可调整高度，所有网页共用这个位置。</span
+                ></span
+              ><input type="checkbox" class="switch" id="dock"
+            /></label>
+            <label
+              >翻译要求 <small>选填</small
+              ><textarea
+                id="tone"
+                rows="2"
+                maxlength="800"
+                placeholder="例如，保留产品名和行业缩写，中文表达自然简练。"
+              ></textarea>
+            </label>
+            <div class="actions"><button class="primary">保存偏好</button></div>
+          </form>
+        </section>
+        <section id="terms" hidden>
+          <h1>术语表</h1>
+          <p class="lead">指定专业术语的译法，原样填写可以保留英文。每行一组，最多 200 组。</p>
+          <form id="glossary" class="card">
+            <div class="spread">
+              <h2>原文 = 译文</h2>
+              <small id="count"></small>
+            </div>
+            <textarea
+              id="termsText"
+              rows="12"
+              spellcheck="false"
+              maxlength="24000"
+              aria-label="术语对照"
+              placeholder="pull request = 合并请求&#10;embedding = 向量嵌入&#10;TypeScript = TypeScript"
+            ></textarea>
+            <p class="hint">仅将与本次文本匹配的术语随请求一起发送。</p>
+            <div class="actions"><button class="primary">保存术语</button></div>
+          </form>
+        </section>
+        <section id="sites" hidden>
+          <h1>自动翻译</h1>
+          <p class="lead">在浏览器工具栏点击 Seven Translate，开启「在此网站自动翻译」。</p>
+          <div class="card">
+            <div class="head">
+              <i data-icon="globe"></i>
+              <h2>已启用的网站</h2>
+            </div>
+            <div id="siteList"></div>
+          </div>
+        </section>
+        <section id="privacy" hidden>
+          <h1>数据与隐私</h1>
+          <p class="lead">你可以管理网站访问、模型连接和保存在本机的数据。</p>
+          <div class="card cache-card">
+            <label class="spread setting">
+              <span
+                ><b>在本机缓存译文</b>
+                <span class="hint">重访时复用相同段落的译文，减少模型费用。</span></span
+              >
+              <input type="checkbox" class="switch" id="cache" disabled />
+            </label>
+            <div class="spread cache-detail">
+              <span class="hint">有效期 7 天，最多 2,000 段。关闭时清空缓存。</span>
+              <button type="button" class="secondary" id="clearCache">清空翻译缓存</button>
+            </div>
+          </div>
+          <div class="card info">
+            <h2>什么时候读取网页</h2>
+            <p>
+              普通 HTTP 和 HTTPS 网页会加载 Seven Translate
+              脚本。显示图标和展开菜单不会向模型发送内容。翻译、解释、摘要和问答由你触发，已开启自动翻译的网站会在访问时翻译。网页里的译文和划词解释对该页脚本可能可见。
+            </p>
+            <h2>发送给谁</h2>
+            <p>
+              Seven Translate
+              会将所需内容、翻译要求和匹配的术语发给当前服务商。计费到期或额度用尽时，下一条可用连接会收到当前请求，可能由另一家服务商处理。摘要和提问会读取最多
+              24,000
+              字符的页面文本。问答会附带最近几轮对话。连接测试会发送一条固定的测试消息。请核实服务商的数据保留政策，谨慎处理私密网页。
+            </p>
+            <h2>存储与清理</h2>
+            <p>
+              设置、术语和自动翻译列表保存在本机。密钥默认在浏览器会话结束后清除。勾选记住密钥后，密钥随设置保存在浏览器扩展本地存储中，未额外加密。本机缓存包含译文和段落指纹，译文可能包含私密内容。无痕窗口会跳过缓存。对话保留在侧栏内，关闭侧栏或切换页面会清空对话。
+            </p>
+            <p>
+              移除连接会清除对应密钥和本机翻译缓存。全部断开或移除最后一条连接时，还会清除自动翻译网站列表。移除网站可关闭该站的自动翻译。网站访问范围可在
+              Chrome 扩展详情中管理。已发送的数据由所选服务商管理。
+            </p>
+            <a href="privacy.html" target="_blank" rel="noopener">阅读完整隐私政策 ↗</a>
+          </div>
+        </section>
+        <div id="status" role="status"></div>
+      </main>
+    </div>
+  </body>
+</html>
