@@ -13,6 +13,7 @@ assert.equal(manifest.host_permissions, undefined);
 const files = [
   'manifest.json',
   'worker.js',
+  'layout.js',
   'reader.js',
   'dock.js',
   'mark.js',

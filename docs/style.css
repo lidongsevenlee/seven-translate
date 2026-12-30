@@ -901,6 +901,9 @@ dialog .primary {
     margin: 18px auto 23px;
     line-height: 1.8;
   }
+  .hero p span {
+    display: block;
+  }
   .primary {
     height: 48px;
     font-size: 15px;

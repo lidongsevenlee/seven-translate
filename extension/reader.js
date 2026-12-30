@@ -15,6 +15,32 @@
     'form',
     'dialog',
     'nav',
+    'aside',
+    '[role="complementary"]',
+    '[role="tablist"]',
+    '[role="tab"]',
+    '[role="menu"]',
+    '[role="menubar"]',
+    '[role="menuitem"]',
+    '[role="search"]',
+    '[role="listbox"]',
+    '[role="alertdialog"]',
+    '[itemprop~="author"]',
+    '[itemprop~="publisher"]',
+    '[role="toolbar"]',
+    '[role="contentinfo"]',
+    '[data-ad]',
+    '[data-ad-slot]',
+    '[data-ad-client]',
+    '[data-ad-unit]',
+    '[aria-label="Advertisement" i]',
+    '[aria-label="Sponsored" i]',
+    '[aria-label="Sponsored content" i]',
+    '[aria-label="Related articles" i]',
+    '[aria-label="Related stories" i]',
+    '[aria-label="Table of contents" i]',
+    '[aria-label="Breadcrumb" i]',
+    '[aria-label="Breadcrumbs" i]',
     'footer',
     '[role="navigation"]',
     'pre',
@@ -37,10 +63,28 @@
     '.sr-only',
     '.visually-hidden',
   ].join(',');
+  // Match structural tokens, including camelCase component names, never paragraph text.
+  const accessory =
+    /(?:^|[\s_-])(?:side[-_]?bar|(?:left|right)[-_]?rail|ads?|adverts?|advertisement|adserver|adsbygoogle|sponsored|promo(?:tion)?|related[-_]?(?:posts|articles|stories|content)|recommendations?|newsletter|cookie[-_]?banner|share[-_]?(?:bar|tools)|social[-_]?share|breadcrumb[s]?)(?:$|[\s_-])/i;
+  function namedAccessory(value) {
+    return value && accessory.test(value.replace(/([a-z])([A-Z])/g, '$1-$2'));
+  }
+  function peripheral(el) {
+    const classes = el.getAttribute('class');
+    // Medium uses sequences of short generated class names, including "ad".
+    const generated = medium && classes && /^(?:[a-z]{1,3}\s+){2,}[a-z]{1,3}$/i.test(classes);
+    return (
+      (!generated && namedAccessory(classes)) ||
+      namedAccessory(el.getAttribute('id')) ||
+      namedAccessory(el.getAttribute('data-testid')) ||
+      namedAccessory(el.getAttribute('data-component'))
+    );
+  }
   const inlineCode = 'code,kbd,samp';
   const block =
-    'h1,h2,h3,h4,h5,h6,p,li,blockquote,figcaption,dd,dt,td,th,summary,caption,[role="heading"]';
+    'h1,h2,h3,h4,h5,h6,p,li,blockquote,figcaption,dd,dt,td,th,summary,caption,[role="heading"],[itemprop~="headline"]';
   const host = location.hostname;
+  const medium = /(^|\.)medium\.com$/.test(host);
   const social = /(^|\.)(x\.com|twitter\.com)$/.test(host);
   const xTitle =
     '[data-article-part="title"],[data-testid="twitterArticleReadViewTitle"],article:has(.x-article-body) h1';
@@ -58,11 +102,12 @@
         '),.markdown-title,.js-issue-title,[itemprop="description"],[data-testid="issue-title"],.comment-body p,article h1,main h1,.repository-content h2'
       : host === 'news.ycombinator.com'
         ? '.titleline,.commtext,.commtext p,.toptext'
-        : block + ',article div,main div,[role="main"] div,body > div';
+        : block + ',div';
   let prefs,
     enabled = false,
     generation = 0,
     mutations,
+    sizes,
     view,
     currentURL = location.href;
   let records = new Map(),
@@ -107,7 +152,8 @@
     if (!enabled) return 'idle';
     if (running || (queue.size && failures < 5)) return 'busy';
     if (failures) return 'failed';
-    return records.size ? 'active' : 'empty';
+    for (const rec of records.values()) if (rec.node || rec.state === 'waiting') return 'active';
+    return 'empty';
   }
   let badge = 'idle';
   function report(state = translationState()) {
@@ -149,7 +195,7 @@
         codes.push(n.textContent);
         return ' ' + token + ' ';
       }
-      if (n.matches(exclude)) return '';
+      if (n.matches(exclude) || (n !== el && peripheral(n))) return '';
       if (el.matches('li') && n !== el && n.matches('ul,ol,' + block)) return '';
       if (n.tagName === 'BR') return ' ';
       return Array.from(n.childNodes, visit).join('');
@@ -174,7 +220,90 @@
     if (social) return el.matches(xBlock) && el.querySelector(xBlock);
     return el.querySelector(block);
   }
-  function candidates(root) {
+  const preview = '[data-testid="post-preview"],[data-testid="story-preview"]';
+  // Medium measures each story before translating. Let the card follow its text
+  // only while a translation is present. The site's inline height stays intact.
+  const measuredPreview = ':is(' + preview + ') div[style*="height"][style*="overflow"]:has(h2)';
+  let cardSheet;
+  const storyLink = 'a[href],[role="link"],[data-href]';
+  const headline = 'h1,h2,h3,h4,[role="heading"]';
+  const main = 'main,[role="main"]';
+  const storyRegion = 'article,[role="article"],[itemprop~="articleBody"]';
+  function readingScope() {
+    if (social || host === 'github.com' || host === 'news.ycombinator.com') return document.body;
+    const scope = [...document.querySelectorAll(main)].find(visible) || document.body;
+    if (medium) {
+      const title = [...scope.querySelectorAll('article h1,article .pw-post-body-paragraph')].find(
+        (el) => !el.closest(preview) && visible(el),
+      );
+      return title?.closest('article') || scope;
+    }
+    const stories = scope.querySelectorAll('article,[role="article"]');
+    if (
+      stories.length === 1 &&
+      stories[0].querySelector('h1') &&
+      stories[0].querySelector('p') &&
+      visible(stories[0])
+    )
+      return stories[0];
+    return scope;
+  }
+  function mediumContent(el, scope) {
+    if (scope.matches('article')) {
+      if (!el.matches(block) || el.closest(preview)) return false;
+      if (el.closest('header') && !el.matches(headline)) return false;
+      return !el.closest(
+        '[rel="author"],[data-testid="authorName"],[data-testid="post-footer"],[data-testid="storyAuthor"],[data-testid="storyReadTime"],[data-testid="storyPublishDate"],[data-testid="publicationName"]',
+      );
+    }
+    const link = el.closest(storyLink);
+    const card = el.closest(preview + ',article');
+    if (
+      link?.matches(
+        '[href*="/plans"],[data-href*="/plans"],[href*="/membership"],[data-href*="/membership"]',
+      )
+    )
+      return false;
+    const title = link?.querySelector('h2,[role="heading"]');
+    // An unmarked feed link pairs a headline with a deck. Sidebar links often pair a title with a date.
+    if (
+      !card &&
+      !(title && (link.querySelector('h3') || (scope !== document.body && link.querySelector('p'))))
+    )
+      return false;
+    if (el.matches(headline) || (title && el.matches('p,div'))) return true;
+    let previous = el.previousElementSibling;
+    if (previous?.matches(own)) previous = previous.previousElementSibling;
+    return el.matches('p') && previous?.matches('h2,[role="heading"]');
+  }
+  let regionFilter;
+  function inReadingArea(el, scope) {
+    if (!scope.contains(el)) return false;
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      if (peripheral(node)) return false;
+    }
+    if (social || host === 'github.com' || host === 'news.ycombinator.com') return true;
+    if (
+      el.closest('header,[role="banner"]') &&
+      !el.closest(storyRegion) &&
+      !el.matches('h1,[itemprop~="headline"]')
+    )
+      return false;
+    if (medium && !mediumContent(el, scope)) return false;
+    // Disclosure rows with several status icons are controls. Plain FAQ questions can be read.
+    const disclosure = el.closest('summary');
+    if (disclosure && disclosure.querySelectorAll('img,svg,[role="img"]').length > 1) return false;
+    if (regionFilter?.scope !== scope) {
+      regionFilter = { scope, allows: globalThis.__sevenLayout.regions(scope, exclude) };
+      queueMicrotask(() => {
+        regionFilter = null;
+      });
+    }
+    return regionFilter.allows(el);
+  }
+  function candidates(root, scope = readingScope()) {
+    if (root.contains(scope)) root = scope;
+    else if (!scope.contains(root)) return [];
     const list = [];
     if (root.matches?.(selector)) list.push(root);
     list.push(...root.querySelectorAll(selector));
@@ -185,16 +314,16 @@
         el.matches('div') &&
         !el.matches('.commtext,.toptext,.markdown-title,.js-issue-title,[itemprop="description"]')
       ) {
-        if (el.parentElement?.closest('p,li,td,th,blockquote,[role=heading]')) return false;
+        if (el.parentElement?.closest('p,li,td,th,summary,blockquote,[role=heading]')) return false;
         if (el.querySelector('div,' + block + ',article,section,ul,ol,table,pre')) return false;
-        if (
-          ![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) &&
-          !el.closest('article,main,[role=main]')
-        )
-          return false;
+        if (!el.closest(storyRegion + ',' + main)) {
+          const direct = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
+          if (!direct || (el.parentElement !== document.body && extract(el).text.length < 40))
+            return false;
+        }
       }
       if (hasNestedBlocks(el)) return false;
-      return visible(el);
+      return visible(el) && inReadingArea(el, scope);
     });
   }
   function xArticleScope(el) {
@@ -207,7 +336,8 @@
   function article() {
     const anchor = social && [...document.querySelectorAll(xTitle + ',' + xBody)].find(visible);
     const reading = anchor && xArticleScope(anchor);
-    const scope = reading || document.querySelector('main,[role=main]') || document.body;
+    const scope =
+      reading || (medium && readingScope()) || document.querySelector(main) || document.body;
     const units = candidates(scope)
       .filter((el) => !reading || el.matches(xContent))
       .map((el) => {
@@ -222,45 +352,68 @@
       truncated: text.length > 24000,
     };
   }
+  let activeScope;
   function scan(root) {
-    for (const el of candidates(root)) {
+    const scope = activeScope;
+    for (const el of candidates(root, scope)) {
       if (records.has(el)) continue;
       const { text, codes } = extract(el);
       if (!translatable(text)) continue;
       const reading = social && el.matches(xContent) ? xArticleScope(el) : null;
-      const rec = { el, text, codes, reading, state: 'waiting' };
+      const rec = {
+        el,
+        text,
+        codes,
+        reading,
+        feed: medium && !scope.matches('article'),
+        state: 'waiting',
+      };
       records.set(el, rec);
       view.observe(el);
     }
   }
   function discard(el, rec) {
     view?.unobserve(el);
+    sizes?.unobserve(el);
     rec.node?.remove();
     records.delete(el);
     queue.delete(rec);
     if (rec.state === 'failed') failures--;
   }
   function changed(mutations) {
+    let contentChanged = false;
     for (const m of mutations) {
       const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-      if (!el || el.closest(exclude)) continue;
+      if (!el || el.closest(own)) continue;
+      if (m.type === 'attributes') {
+        if (m.attributeName === 'class' && !namedAccessory(m.oldValue) && !peripheral(el)) continue;
+        dirty.add(el);
+        continue;
+      }
+      if (el.closest(exclude)) continue;
       if (
         m.type === 'childList' &&
         [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.matches(own))
       )
         continue;
+      contentChanged = true;
       const container = el.closest(selector);
       if (container) dirty.add(container);
       for (const added of m.addedNodes)
         if (added.nodeType === 1 && !added.matches(exclude)) dirty.add(added);
-      if (m.type === 'attributes') dirty.add(el);
     }
-    if (!scanTimer) scanTimer = setTimeout(reconcile, 180);
+    if (!scanTimer && (contentChanged || dirty.size || currentURL !== location.href))
+      scanTimer = setTimeout(reconcile, 180);
+  }
+  function resized() {
+    clearTimeout(scanTimer);
+    dirty.add(activeScope);
+    scanTimer = setTimeout(reconcile, 180);
   }
   function reconcile() {
     scanTimer = null;
     if (!enabled) return;
-    if (currentURL !== location.href) {
+    if (currentURL !== location.href || readingScope() !== activeScope) {
       start();
       return;
     }
@@ -276,6 +429,8 @@
         const now = extract(el);
         if (
           !visible(el) ||
+          !inReadingArea(el, activeScope) ||
+          (rec.node && !rec.node.isConnected) ||
           now.text !== rec.text ||
           now.codes.join() !== rec.codes.join() ||
           hasNestedBlocks(el)
@@ -283,12 +438,62 @@
           discard(el, rec);
       }
     }
+    if (dirty.has(activeScope)) for (const rec of records.values()) recheck(rec);
     for (const root of dirty) if (root.isConnected && !root.parentElement?.closest(own)) scan(root);
     dirty.clear();
     if (failures !== previousFailures) pump();
-    else if (!records.size) report();
+    else report();
+  }
+  // Place a translation in the same text column. Moving past a sibling could
+  // put it after a thumbnail or create another grid cell.
+  function placement({ el, feed }) {
+    let after = null,
+      single = true;
+    for (let box = el; box && box !== document.body; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      const row =
+        style.display.includes('grid') ||
+        (style.display.includes('flex') && style.flexDirection.startsWith('row'));
+      if (after && after.parentElement === box && row) {
+        if (box.childElementCount !== 1 || box.matches('article,main,[role="main"]')) return null;
+        after = box;
+      }
+      if (box !== el && box.childElementCount !== 1) single = false;
+      const clipped = ['hidden', 'clip'].includes(style.overflowY);
+      if (box !== el && ['scroll', 'auto'].includes(style.overflowY)) break;
+      const fixed = clipped || row ? box.computedStyleMap() : null;
+      const limited =
+        fixed && (fixed.get('height').unit === 'px' || fixed.get('max-height').unit === 'px');
+      if (
+        feed &&
+        limited &&
+        clipped &&
+        box.matches(measuredPreview) &&
+        parseFloat(box.style.height) > 0
+      )
+        continue;
+      if (
+        limited ||
+        parseInt(style.webkitLineClamp) > 0 ||
+        (box === el && (row || style.whiteSpace === 'nowrap' || style.textOverflow === 'ellipsis'))
+      ) {
+        if (!single || box.matches('article,main,li,td,th,tr')) return null;
+        after = box;
+      }
+      if (box.matches('article,main,[role="main"]')) break;
+    }
+    if (after) return { after };
+    if (feed && !/flex|grid/.test(getComputedStyle(el.parentElement).display)) return { after: el };
+    return {};
+  }
+  function recheck(rec) {
+    if (!rec?.value || !visible(rec.el)) return;
+    if (rec.node?.isConnected) rec.node = globalThis.__sevenLayout.fit(rec.node);
+    else if (!rec.node && inReadingArea(rec.el, activeScope)) render(rec, rec.value);
   }
   function render(rec, value) {
+    const slot = placement(rec);
+    if (!slot) return;
     const text = value.replace(/⟦(\d+)⟧/g, (match, i) => rec.codes[i] ?? match);
     if (normalize(text) === rec.text && !rec.codes.length) return;
     const node = document.createElement('span');
@@ -303,21 +508,36 @@
     if (prefs.look === 'soft')
       node.style.cssText += ';background:#65f2d039;border-radius:.5em;padding:.32em .62em';
     node.textContent = text;
-    const list = rec.el.matches('li') ? rec.el.querySelector(':scope > :is(ul,ol)') : null;
-    rec.el.insertBefore(node, list);
-    rec.node = node;
+    // A feed title and subtitle often have independent line limits.
+    if (slot.after) {
+      const source = getComputedStyle(rec.el);
+      const heading = rec.el.matches('h1,h2,[role="heading"]');
+      node.style.cssText += ';max-width:100%;line-height:1.48;margin:4px 0 9px;text-align:start';
+      node.style.fontSize = Math.min(heading ? 19 : 15, parseFloat(source.fontSize)) + 'px';
+      node.style.color = source.color;
+      node.style.fontWeight = heading ? '600' : '400';
+      slot.after.after(node);
+    } else {
+      const list = rec.el.matches('li') ? rec.el.querySelector(':scope > :is(ul,ol)') : null;
+      rec.el.insertBefore(node, list);
+    }
+    rec.node = globalThis.__sevenLayout.fit(node);
   }
   function contextFor(batch) {
     if (!prefs.context) return undefined;
     const rec = batch[0],
       last = batch.at(-1);
+    if (rec.feed) return undefined;
+    const scope = readingScope();
     const adjacent = (el) =>
-      el && !el.matches(exclude) && visible(el) ? extract(el).text.slice(0, 320) : '';
+      el && el.matches(selector) && visible(el) && inReadingArea(el, scope) && !hasNestedBlocks(el)
+        ? extract(el).text.slice(0, 320)
+        : '';
     const box = social && !rec.reading ? rec.el.closest('article') : null;
     const doc = social ? rec.reading : rec.el.closest('article,.markdown-body,main,[role="main"]');
     const outline = doc
       ? [...doc.querySelectorAll(social ? xTitle + ',' + xBody + ' :is(h2,h3)' : 'h1,h2,h3')]
-          .filter(visible)
+          .filter((el) => visible(el) && inReadingArea(el, scope))
           .slice(0, 16)
           .map((el) => extract(el).text.slice(0, 90))
           .join(' · ')
@@ -372,9 +592,17 @@
         values = [parts.join(' ')];
       } else values = await request('translate', { items: batch.map((r) => r.text), context });
       batch.forEach((r, i) => {
-        if (!valid(r) || extract(r.el).text !== r.text) return;
+        if (
+          !valid(r) ||
+          !visible(r.el) ||
+          !inReadingArea(r.el, activeScope) ||
+          extract(r.el).text !== r.text
+        )
+          return;
         r.state = 'done';
-        render(r, values[i]);
+        r.value = values[i];
+        render(r, r.value);
+        sizes.observe(r.el);
       });
     } catch (e) {
       for (const r of batch)
@@ -403,7 +631,10 @@
         )
           break;
         queue.delete(rec);
-        if (!rec.el.isConnected) continue;
+        if (!visible(rec.el) || !inReadingArea(rec.el, activeScope) || !placement(rec)) {
+          discard(rec.el, rec);
+          continue;
+        }
         rec.state = 'busy';
         batch.push(rec);
         length += rec.text.length;
@@ -429,13 +660,22 @@
     report();
     generation++;
     view?.disconnect();
+    sizes?.disconnect();
     mutations?.disconnect();
+    window.removeEventListener('resize', resized);
     clearTimeout(scanTimer);
     scanTimer = null;
     bubble?.remove();
     tip?.remove();
     selectionVersion++;
     for (const rec of records.values()) rec.node?.remove();
+    if (cardSheet) {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+        (sheet) => sheet !== cardSheet,
+      );
+      cardSheet = null;
+    }
+    activeScope = null;
     records.clear();
     queue.clear();
     dirty.clear();
@@ -463,14 +703,47 @@
       },
       { rootMargin: '300px 0px 600px 0px' },
     );
+    sizes = new ResizeObserver((entries) => {
+      const id = generation;
+      requestAnimationFrame(() => {
+        if (generation !== id) return;
+        for (const { target } of entries) recheck(records.get(target));
+        report();
+      });
+    });
     mutations = new MutationObserver(changed);
     mutations.observe(document.body, {
       subtree: true,
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['hidden', 'aria-hidden', 'open'],
+      attributeOldValue: true,
+      attributeFilter: [
+        'hidden',
+        'aria-hidden',
+        'aria-label',
+        'itemprop',
+        'open',
+        'inert',
+        'role',
+        'class',
+        'data-testid',
+        'data-component',
+        'data-ad',
+        'data-ad-slot',
+        'data-ad-client',
+        'data-ad-unit',
+      ],
     });
+    activeScope = readingScope();
+    window.addEventListener('resize', resized);
+    if (medium && !activeScope.matches('article')) {
+      cardSheet = new CSSStyleSheet();
+      cardSheet.replaceSync(
+        measuredPreview + ':has(span[data-seven-translate]) {height:auto!important}',
+      );
+      document.adoptedStyleSheets.push(cardSheet);
+    }
     scan(document.body);
     if (!records.size) report();
   }

@@ -4,6 +4,7 @@ import { readFile, cp, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { checkLayout } from './layout.mjs';
 import { checkDock } from './dock.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 // Chrome's native permission sheet needs an interactive session. Pregrant the local and intercepted fixtures in a test copy.
@@ -61,6 +62,10 @@ const mock = createServer(async (req, res) => {
         : '设计应当尊重读者的注意力。\n\n• 减少界面干扰。\n• 保持段落对照。';
     if (input.text && !input.title) content = 'attention 在这里指读者的注意力。';
     const words = {
+      'How to turn a stack of research notes into a story worth reading':
+        '怎样把一摞研究笔记写成引人入胜的故事',
+      'Learn how to tell a clearer story with a few simple changes to the chart.':
+        '简单调整几处图表，就能把故事讲得更清楚。',
       'The quiet work of attention': '专注，于无声处',
       'Last revised 3 months ago.': '上次修订于三个月前。',
       'Every interface asks for a small piece of our attention. A quiet one gives some of it back.':
@@ -161,6 +166,7 @@ try {
   assert.deepEqual(calls[0].input, { message: 'OK' });
   assert.ok(!tunnels.has('127.0.0.1:' + mock.address().port));
   console.log('PASS · connection with explicit consent to loopback while proxy is enabled');
+  await checkLayout(browser, calls);
   await checkDock(browser, worker, base, settings, calls, holdTranslation);
   const popup = await browser.newPage();
   let article = await browser.newPage();

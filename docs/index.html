@@ -6,7 +6,7 @@
     <title>Seven Translate · 用母语，读世界</title>
     <meta
       name="description"
-      content="在 Chrome 里逐段对照原文和译文，查词义、读摘要、围绕文章提问。Seven Translate 支持自选 AI 服务和本机模型。"
+      content="Seven Translate 在 Chrome 里自动识别网页正文，逐段对照原文和译文，跳过可识别的广告和侧栏。支持划词解释、文章摘要、AI 追问和本机模型。"
     />
     <meta name="theme-color" content="#e0f1e8" />
     <link rel="canonical" href="https://lidongsevenlee.github.io/seven-translate/" />
@@ -15,13 +15,17 @@
     <meta property="og:title" content="Seven Translate · 用母语，读世界" />
     <meta
       property="og:description"
-      content="在原网页上双语阅读，随时划词、追问。一个支持自选 AI 模型的 Chrome 扩展。"
+      content="自动识别网页正文，译文随栏宽换行。在原网页上逐段对照、划词查义，随时向 AI 提问。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lidongsevenlee.github.io/seven-translate/" />
     <meta
       property="og:image"
       content="https://lidongsevenlee.github.io/seven-translate/assets/preview.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Seven Translate 双语阅读示例，翠鸟插画旁是逐段对照的英文原文和中文译文。"
     />
     <link rel="stylesheet" href="style.css" />
     <script src="demo.js" defer></script>
@@ -108,7 +112,7 @@
                 <path d="M29 33Q154 5 279 23" stroke-width="2.2" /></svg
             ></span>
           </h1>
-          <p>在网页上逐段对照原文和译文，<wbr />划词查义，随时向 AI 提问。</p>
+          <p>自动识别网页正文，逐段双语对照。<span>划词查义，随时向 AI 提问。</span></p>
           <a
             class="primary install"
             href="https://github.com/lidongsevenlee/seven-translate#安装与试用"
@@ -237,9 +241,9 @@
       <section class="benefits" id="features" aria-label="功能亮点">
         <div>
           <svg aria-hidden="true"><use href="#i-terms" /></svg>
-          <h2>译文跟着原文走</h2>
+          <h2>译文跟着正文走</h2>
           <p>
-            滚动时逐段翻译，保留原来的阅读位置。为常读的网站开启自动翻译，用术语表统一专有名词。
+            跳过可识别的广告、导航和侧栏。向下滚动时，译文逐段出现在原文下方，随正文栏宽自动换行。
           </p>
         </div>
         <div>
@@ -282,6 +286,21 @@
               鼠标移到网页右侧的圆形图标，点击翻译按钮。再次点击即可恢复原文。也可以按
               <kbd>Alt / ⌥</kbd> + <kbd>Shift</kbd> +
               <kbd>T</kbd>。支持普通网页的文字，浏览器内部页面、应用商店和 PDF 查看器暂不支持。
+              你也可以为常读的网站开启自动翻译，用术语表统一专有名词。
+            </p>
+          </details>
+          <details>
+            <summary>插件怎么判断哪些内容值得翻译？</summary>
+            <p>
+              Seven Translate
+              在浏览器里分析网页结构，再结合栏宽、文字密度和链接占比识别正文。例如，在 Medium
+              首页优先翻译文章标题和摘要，在 MDN 技术文档里保留两侧目录和示例代码。
+            </p>
+          </details>
+          <details>
+            <summary>为什么有些段落会保留原文？</summary>
+            <p>
+              译文插入后，插件会检查文字有没有被裁切或挡住相邻内容。如果调整换行和间距后仍然放不下，就会撤回该处译文。窗口大小变化时，插件会重新检查排版。
             </p>
           </details>
           <details>

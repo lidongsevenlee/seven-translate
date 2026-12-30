@@ -18,7 +18,7 @@
   "content_scripts": [
     {
       "matches": ["https://*/*", "http://*/*"],
-      "js": ["mark.js", "dock.js", "reader.js"],
+      "js": ["mark.js", "dock.js", "layout.js", "reader.js"],
       "run_at": "document_idle"
     }
   ],

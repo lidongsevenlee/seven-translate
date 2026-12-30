@@ -2,7 +2,7 @@
 
 [产品主页](https://lidongsevenlee.github.io/seven-translate/) · [在线体验](https://lidongsevenlee.github.io/seven-translate/#demo) · [隐私政策](https://lidongsevenlee.github.io/seven-translate/privacy.html) · [反馈问题](https://github.com/lidongsevenlee/seven-translate/issues)
 
-Chrome 桌面扩展，默认在外语原文下方显示简体中文。阅读长文时可以在原生侧栏获取摘要、补充背景或连续提问。用户自行选择模型服务商，模型调用费用由服务商决定。
+Seven Translate 是一款 Chrome 桌面扩展。它会根据网页结构和布局识别正文，默认在外语原文下方显示简体中文，并检查译文是否被裁切或遮挡相邻内容。阅读长文时可以在原生侧栏获取摘要、补充背景或连续提问。用户自行选择模型服务商，模型调用费用由服务商决定。
 
 ![双语阅读示例，使用本地模拟接口](store/bilingual.png)
 
@@ -54,6 +54,16 @@ Chrome 桌面扩展，默认在外语原文下方显示简体中文。阅读长�
 
 ## 当前覆盖范围
 
+### 内嵌翻译如何选择内容
+
+1. **语义识别**。根据主栏、文章、标题和无障碍标记定位阅读区域，排除可识别的广告、导航、搜索、工具栏和相关推荐。Medium 信息流优先选择文章标题和摘要，长文按文章结构处理。
+2. **布局识别**。在浏览器内比较相邻栏的宽度和位置，结合文字密度、链接文字占比和重复结构，筛掉疑似侧栏和快捷导航。正文、翻译上下文和 AI 阅读共用区域筛选。窗口尺寸变化时会重新判断。
+3. **译后检查**。限行标题的译文尽量放在同栏的限高区域下方。插入后检查裁切、越界和相邻元素重叠，尝试换行、调整行距和间距。空间仍不足时撤回该处译文。已翻译的段落会在尺寸变化后重新检查，并复用当前页面中的翻译结果。
+
+区域判断和排版检查均在本地执行。页面结构、字体或主题非常规时，仍可能误选或漏选内容。
+
+### 页面支持与限制
+
 - 优先处理 HTML 正文、列表、标题、X 帖子和长文、GitHub Markdown 和 Hacker News 评论。页面脚本按视口分批处理，并监听增量变化。单个页面同时最多两批请求。
 - 上下文可包含文章提纲、相邻文字和引用帖。侧栏正文上限 24,000 字符，超长文章会标明范围。动态信息流的摘要以触发时页面仍保留的内容为准。
 - 适用于普通网页的主框架。浏览器内部页面、商店等受限页面、PDF 查看器、视频字幕、图片 OCR、封闭 Shadow DOM 与跨域子框架暂未覆盖。自定义站点主题和虚拟列表仍可能影响排版。
@@ -72,13 +82,13 @@ npm run test:site
 npm run store
 ```
 
-- `npm test` 以独立 Chrome for Testing 配置加载测试副本，预授予本机接口、测试模型域名、X 和 GitHub 仿真页权限。隔离的本机代理验证远程模型请求的 HTTPS CONNECT 和本机模型的回环连接。站点由测试进程拦截，本机模型返回固定示例。生成的样例译文用于验证行为和展示排版。
+- `npm test` 以独立 Chrome for Testing 配置加载测试副本，预授予本机接口、测试模型域名、X 和 GitHub 仿真页权限。隔离的本机代理验证远程模型请求的 HTTPS CONNECT 和本机模型的回环连接。站点由测试进程拦截，本机模型返回固定示例。另有 Medium 信息流与长文、无标记多栏页面、窄屏切换、译文裁切与重叠、异步网格变化、折叠控件、滚动加载和动态复用卡片的测试。生成的样例译文用于验证行为和展示排版。
 - `npm run test:release` 先构建白名单 ZIP，再用新的浏览器配置加载解压内容，核对初始权限、引导、偏好和隐私页。
 - `npm run test:site` 验证产品页的双语切换、划词释义、预设问答、安装指引及隐私链接，覆盖 320 至 1920 像素宽度。
 - `npm run store` 运行发布包检查，用原创示例文章和本地模拟接口生成商店截图，再导出两张宣传图和上架资料。`dist/` 下的扩展 ZIP 用于提交，文件名带 `-store-kit` 的 ZIP 内含[填写指南](store/README.md)和素材。
 - `npm run icons` 从 [统一图标源文件](extension/mark.js) 生成工具栏 PNG 和各界面的 SVG。网页悬浮按钮也使用同一份矢量图形。修改扩展后在 Chrome 扩展管理页重新加载，并刷新原网页。
 
-主要代码见 [悬浮菜单](extension/dock.js)、[页面脚本](extension/reader.js)、[模型适配](extension/ai.js)、[连接管理](extension/connections.js)、[后台与权限](extension/worker.js)、[侧栏](extension/panel.js)。上架文案、截图和提交检查项见 [store](store/README.md)。
+主要代码见 [悬浮菜单](extension/dock.js)、[页面脚本](extension/reader.js)、[布局识别与译后检查](extension/layout.js)、[模型适配](extension/ai.js)、[连接管理](extension/connections.js)、[后台与权限](extension/worker.js)、[侧栏](extension/panel.js)。上架文案、截图和提交检查项见 [store](store/README.md)。
 
 ## 产品主页
 
