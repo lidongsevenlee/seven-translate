@@ -1,10 +1,10 @@
 # Seven Translate · Chrome 网上应用店提交资料
 
-版本 0.3.8 · 墨蓝薄荷 · 简体中文 · Chrome 120 及以上
+版本 0.3.9 · 墨蓝薄荷 · 简体中文 · Chrome 120 及以上
 
 ## 文件怎么用
 
-在[开发者控制台](https://chrome.google.com/webstore/devconsole)上传 `seven-translate-0.3.8.zip`。扩展清单位于根目录。将 `seven-translate-0.3.8-store-kit.zip` 解压后，按下表选择对应文件。官方说明见[填写详情页](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)和[图片规范](https://developer.chrome.com/docs/webstore/images)。
+在[开发者控制台](https://chrome.google.com/webstore/devconsole)上传 `seven-translate-0.3.9.zip`。扩展清单位于根目录。将 `seven-translate-0.3.9-store-kit.zip` 解压后，按下表选择对应文件。官方说明见[填写详情页](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)和[图片规范](https://developer.chrome.com/docs/webstore/images)。
 
 | 素材 | 文件 | 规格 |
 | --- | --- | --- |

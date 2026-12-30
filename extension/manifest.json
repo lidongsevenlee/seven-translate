@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Seven Translate",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "minimum_chrome_version": "120",
   "description": "在原网页上对照阅读原文和译文。使用自己的 AI 服务翻译段落、统一术语、解释选词、总结文章并追问。",
   "icons": { "16": "assets/16.png", "32": "assets/32.png", "48": "assets/48.png", "128": "assets/128.png" },
